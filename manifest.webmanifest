@@ -1,0 +1,8 @@
+{
+  "name": "Game Online",
+  "short_name": "GameOnline",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101114",
+  "theme_color": "#101114"
+}
