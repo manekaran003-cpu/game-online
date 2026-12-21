@@ -1,20 +1,19 @@
-# GAME ONLINE — 11 playable browser games
+# GAME ONLINE — 51 playable browser games
 
 ## Games
-### Offline (work after first site load/cache)
-1. Runner Dash — avoid obstacles; arrow keys/A-D or drag on the play area.
-2. Orbit Defender — catch energy orbs with your shield; arrow keys/A-D or drag.
-3. Memory Match — match all eight pairs; tap/click cards.
-4. Neon Snake — collect energy cells; use arrow keys/WASD or swipe.
-5. Reaction Test — tap/click as soon as the button turns green.
-6. Brick Breaker — control the paddle with arrow keys/A-D or pointer/touch.
-7. Jungle Sprint — switch lanes and jump with arrow keys/Space, or swipe left/right/up; collect gems and avoid rocks.
-8. XO Tic-Tac-Toe — two players take turns on one device; tap/click squares and get three in a row.
+### Offline
+The original eight offline games are Runner Dash, Orbit Defender, Memory Match, Neon Snake, Reaction Test, Brick Breaker, Jungle Sprint and XO Tic-Tac-Toe.
 
-### Online multiplayer (internet + server required)
-9. Tic-Tac-Toe Duel — two players share a room and play server-validated turns.
-10. Live Arena — two players see each other's position in a shared room.
-11. Multiplayer Race — two players race by moving around the shared track.
+Forty more playable mini-games are included:
+- **Board and turn-based:** Connect Four, Gomoku, Reversi, Dots & Boxes, Mancala, Nim, Last Match, Rock Paper Scissors, Pig Dice and Mini Battleship.
+- **Cards and words:** Higher or Lower, Number Detective, Blackjack, Code Breaker, Word Rescue, Word Scramble and Word Search.
+- **Puzzles:** 2048, Sliding Tiles, Lights Out, Minefield, Mini Sudoku, Simon Sequence, Math Sprint, Next Number, Maze Escape, Box Pusher, Pixel Picture and Color Tubes.
+- **Arcade and reaction:** Whack-a-Mole, Paddle Rally, Sky Hopper, Star Patrol, Meteor Dodge, Star Catcher, Target Hunt, Ten-Second Timer, Typing Dash, Color Focus and Grid Memory.
+
+### Online multiplayer (internet + WebSocket server required)
+- Tic-Tac-Toe Duel — two players share a room and play server-validated turns.
+- Live Arena — two players see each other's position in a shared room.
+- Multiplayer Race — two players race by moving around the shared track.
 
 The three multiplayer titles use a WebSocket room server. Players must enter the same room code. The server allows two players per room. A disconnected player is removed; the remaining player sees the disconnect state. Reconnect by joining the room again.
 
@@ -45,7 +44,7 @@ The three multiplayer titles use a WebSocket room server. Players must enter the
 
 ## Offline behaviour
 - First visit requires the site to load once while online.
-- After the service worker caches the app, the eight offline games remain playable without internet.
+- After the service worker caches the app, all 48 offline games remain playable without internet.
 - Multiplayer cannot work without internet/server access. The browser reports offline and closes an active multiplayer socket.
 - Do not open index.html directly with file://. Use the local server.
 
