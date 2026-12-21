@@ -10,6 +10,8 @@ Forty more playable mini-games are included:
 - **Puzzles:** 2048, Sliding Tiles, Lights Out, Minefield, Mini Sudoku, Simon Sequence, Math Sprint, Next Number, Maze Escape, Box Pusher, Pixel Picture and Color Tubes.
 - **Arcade and reaction:** Whack-a-Mole, Paddle Rally, Sky Hopper, Star Patrol, Meteor Dodge, Star Catcher, Target Hunt, Ten-Second Timer, Typing Dash, Color Focus and Grid Memory.
 
+Every game screen includes original, self-contained SVG artwork that works offline.
+
 ### Online multiplayer (internet + WebSocket server required)
 - Tic-Tac-Toe Duel — two players share a room and play server-validated turns.
 - Live Arena — two players see each other's position in a shared room.

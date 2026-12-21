@@ -59,14 +59,45 @@ let px=objectX(lane,1),py=baseY-(jump?Math.sin((.68-jump)/.68*Math.PI)*H*.17:0);
 raf=requestAnimationFrame(frame)
 }
 function snake(){
-let {c,ctx,w,h}=canvas(),size=20,snake=[{x:8,y:8}],dir={x:1,y:0},next=dir,food={x:14,y:8},score=0,last=0,over=false;
-function placeFood(){do{food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}}while(snake.some(p=>p.x===food.x&&p.y===food.y))}
-function setDir(e){let k=(e.key||'').toLowerCase();if(k==='arrowleft'||k==='a')next={x:-1,y:0};if(k==='arrowright'||k==='d')next={x:1,y:0};if(k==='arrowup'||k==='w')next={x:0,y:-1};if(k==='arrowdown'||k==='s')next={x:0,y:1}}
-addEventListener('keydown',setDir);
-gameCleanup=()=>removeEventListener('keydown',setDir);
-let sx=0,sy=0;c.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});c.addEventListener('pointerup',e=>{let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>Math.abs(dy))next={x:dx>0?1:-1,y:0};else next={x:0,y:dy>0?1:-1}});
-function frame(t){if(!active||active.id!=='snake')return;if(t-last<110){raf=requestAnimationFrame(frame);return}last=t;if(!over){if(!(next.x===-dir.x&&next.y===-dir.y))dir=next;let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.x>=20||head.y<0||head.y>=20||snake.some(p=>p.x===head.x&&p.y===head.y)){over=true}else{snake.unshift(head);if(head.x===food.x&&head.y===food.y){score++;placeFood()}else snake.pop()}}
-let W=w(),H=h(),cell=Math.min(W,H)/20,ox=(W-cell*20)/2,oy=(H-cell*20)/2;ctx.fillStyle='#090d12';ctx.fillRect(0,0,W,H);ctx.fillStyle='#c7f36b';snake.forEach(p=>ctx.fillRect(ox+p.x*cell+1,oy+p.y*cell+1,cell-2,cell-2));ctx.fillStyle='#ff7777';ctx.fillRect(ox+food.x*cell+3,oy+food.y*cell+3,cell-6,cell-6);ctx.fillStyle='white';ctx.font='bold 16px system-ui';ctx.fillText(`SCORE ${score}`,14,25);if(over){ctx.fillStyle='#fff';ctx.font='bold 24px system-ui';ctx.fillText('GAME OVER',W/2-65,H/2);ctx.font='13px system-ui';ctx.fillText('Press SPACE to restart',W/2-70,H/2+25);if(keys[' ']){snake=[{x:8,y:8}];dir={x:1,y:0};next=dir;score=0;over=false;placeFood()}}raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame)}
+const boardSize=20,{c,ctx,w,h}=canvas();
+let snake=[],dir={x:1,y:0},next={x:1,y:0},food={x:14,y:10},score=0,last=0,over=false;
+function restart(){snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];dir={x:1,y:0};next={x:1,y:0};score=0;over=false;last=0;placeFood()}
+function placeFood(){let empty=[];for(let y=0;y<boardSize;y++)for(let x=0;x<boardSize;x++)if(!snake.some(p=>p.x===x&&p.y===y))empty.push({x,y});if(!empty.length){over=true;return}food=empty[Math.floor(Math.random()*empty.length)]}
+function setDirection(direction){if(direction.x===-dir.x&&direction.y===-dir.y)return;next=direction}
+function onKeyDown(e){let k=e.key.toLowerCase(),direction=null;if(k==='arrowleft'||k==='a')direction={x:-1,y:0};if(k==='arrowright'||k==='d')direction={x:1,y:0};if(k==='arrowup'||k==='w')direction={x:0,y:-1};if(k==='arrowdown'||k==='s')direction={x:0,y:1};if(direction){e.preventDefault();if(!over)setDirection(direction)}else if(over&&(k===' '||k==='enter'))restart()}
+addEventListener('keydown',onKeyDown);
+let sx=0,sy=0;
+function onPointerDown(e){sx=e.clientX;sy=e.clientY;if(over)restart()}
+function onPointerUp(e){let dx=e.clientX-sx,dy=e.clientY-sy;if(over||Math.max(Math.abs(dx),Math.abs(dy))<18)return;if(Math.abs(dx)>Math.abs(dy))setDirection({x:dx>0?1:-1,y:0});else setDirection({x:0,y:dy>0?1:-1})}
+c.addEventListener('pointerdown',onPointerDown);c.addEventListener('pointerup',onPointerUp);
+const controls=document.createElement('div');controls.className='snake-controls';controls.setAttribute('role','group');controls.setAttribute('aria-label','Snake controls');
+[['↑','Move up',0,-1,1,2],['←','Move left',-1,0,2,1],['↓','Move down',0,1,2,2],['→','Move right',1,0,2,3]].forEach(([label,name,dx,dy,row,col])=>{let b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',name);b.style.gridRow=String(row);b.style.gridColumn=String(col);b.onclick=()=>{if(!over)setDirection({x:dx,y:dy})};controls.append(b)});
+const restartButton=document.createElement('button');restartButton.type='button';restartButton.textContent='NEW GAME';restartButton.style.gridRow='3';restartButton.style.gridColumn='1 / -1';restartButton.onclick=restart;controls.append(restartButton);document.querySelector('#help').insertAdjacentElement('afterend',controls);
+document.querySelector('#help').textContent='Use arrow keys/WASD, swipe, or the direction pad. Press Space or NEW GAME to restart.';
+gameCleanup=()=>{removeEventListener('keydown',onKeyDown);c.removeEventListener('pointerdown',onPointerDown);c.removeEventListener('pointerup',onPointerUp);controls.remove()};
+function frame(t){
+  if(!active||active.id!=='snake')return;
+  if(t-last>=110){
+    last=t;
+    if(!over){
+      dir=next;
+      const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y},eating=head.x===food.x&&head.y===food.y;
+      const body=snake.slice(0,eating?snake.length:snake.length-1);
+      if(head.x<0||head.x>=boardSize||head.y<0||head.y>=boardSize||body.some(p=>p.x===head.x&&p.y===head.y))over=true;
+      else{snake.unshift(head);if(eating){score++;placeFood()}else snake.pop()}
+    }
+    const W=w(),H=h(),cell=Math.min(W,H)/boardSize,ox=(W-cell*boardSize)/2,oy=(H-cell*boardSize)/2;
+    ctx.fillStyle='#080d17';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#172334';ctx.lineWidth=1;
+    for(let i=0;i<=boardSize;i++){let p=ox+i*cell;ctx.beginPath();ctx.moveTo(p,oy);ctx.lineTo(p,oy+cell*boardSize);ctx.stroke();p=oy+i*cell;ctx.beginPath();ctx.moveTo(ox,p);ctx.lineTo(ox+cell*boardSize,p);ctx.stroke()}
+    snake.forEach((p,i)=>{ctx.fillStyle=i===0?'#d7ff70':'#45e6a8';ctx.shadowColor=i===0?'#d7ff70':'#45e6a8';ctx.shadowBlur=8;ctx.fillRect(ox+p.x*cell+2,oy+p.y*cell+2,cell-4,cell-4)});ctx.shadowBlur=0;
+    ctx.fillStyle='#ff6b95';ctx.shadowColor='#ff6b95';ctx.shadowBlur=12;ctx.fillRect(ox+food.x*cell+4,oy+food.y*cell+4,cell-8,cell-8);ctx.shadowBlur=0;
+    ctx.fillStyle='white';ctx.font='bold 16px system-ui';ctx.fillText(`SCORE ${score}`,14,25);
+    if(over){ctx.fillStyle='#000b';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 24px system-ui';ctx.fillText(score===boardSize*boardSize-3?'YOU WIN!':'GAME OVER',W/2,H/2-8);ctx.font='13px system-ui';ctx.fillText('Tap NEW GAME or press SPACE',W/2,H/2+18);ctx.textAlign='start'}
+  }
+  raf=requestAnimationFrame(frame)
+}
+restart();raf=requestAnimationFrame(frame)
+}
 function reaction(){
 stage.innerHTML='<div class="game-ui"><h2 id="reactionTitle">Get ready…</h2><button id="reactionButton" style="width:min(280px,80vw);height:180px;font-size:24px;background:#ff7a64;color:white">WAIT</button><p id="reactionScore">Press start to begin</p></div>';
 let button=document.querySelector('#reactionButton'),title=document.querySelector('#reactionTitle'),score=document.querySelector('#reactionScore'),state='waiting',timer=0,start=0,best=null;

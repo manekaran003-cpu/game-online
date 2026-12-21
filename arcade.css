@@ -254,6 +254,30 @@ nav a:hover {
   height: 100%;
 }
 
+.snake-controls {
+  display: grid;
+  grid-template: repeat(3, 44px) / repeat(3, minmax(52px, 68px));
+  justify-content: center;
+  gap: 5px;
+  margin: 0 auto 12px;
+}
+
+.snake-controls button {
+  border: 1px solid #6f7496;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #343252, #1d2032);
+  color: var(--arcade-lime);
+  font-size: 19px;
+  touch-action: manipulation;
+}
+
+.snake-controls button:last-child {
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
 .modalhead button {
   width: 40px;
   height: 40px;
